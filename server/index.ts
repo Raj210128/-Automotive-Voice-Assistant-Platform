@@ -56,6 +56,57 @@ async function bootstrap() {
     res.json({ vehicles: store.all() });
   });
 
+  // Strict Wikimedia Commons thumbnail proxy/cache to prevent slow lazy loads or 429 stalls in browser
+  const imageCache = new Map<string, { contentType: string; buf: Buffer }>();
+  app.get('/api/image-proxy', async (req, res) => {
+    const rawUrl = typeof req.query.url === 'string' ? req.query.url : '';
+    let parsed: URL;
+    try {
+      parsed = new URL(rawUrl);
+    } catch {
+      res.status(400).send('Invalid URL');
+      return;
+    }
+    if (parsed.protocol !== 'https:' || parsed.hostname !== 'upload.wikimedia.org') {
+      res.status(403).send('Host not allowed');
+      return;
+    }
+
+    const cached = imageCache.get(rawUrl);
+    if (cached) {
+      res.setHeader('Content-Type', cached.contentType);
+      res.setHeader('Cache-Control', 'public, max-age=86400');
+      res.send(cached.buf);
+      return;
+    }
+
+    try {
+      const upstream = await fetch(rawUrl, {
+        headers: { 'User-Agent': 'AutoConsultUK-PoC/1.0' },
+      });
+      if (!upstream.ok) {
+        res.status(upstream.status).send('Upstream error');
+        return;
+      }
+      const contentType = upstream.headers.get('content-type') || 'image/jpeg';
+      if (!contentType.startsWith('image/')) {
+        res.status(415).send('Unsupported media type');
+        return;
+      }
+      const buf = Buffer.from(await upstream.arrayBuffer());
+      if (imageCache.size >= 80) {
+        const firstKey = imageCache.keys().next().value;
+        if (firstKey) imageCache.delete(firstKey);
+      }
+      imageCache.set(rawUrl, { contentType, buf });
+      res.setHeader('Content-Type', contentType);
+      res.setHeader('Cache-Control', 'public, max-age=86400');
+      res.send(buf);
+    } catch {
+      res.status(502).send('Image fetch failed');
+    }
+  });
+
   app.get('/api/attributions', async (_req, res) => {
     try {
       const raw = await fs.readFile(
