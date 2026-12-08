@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { Car } from 'lucide-react';
+import { getApiUrl } from '../config';
 
 export function resolveVehicleImageSrc(url: string): string {
   if (!url) return '';
   if (url.startsWith('https://upload.wikimedia.org/')) {
-    return `/api/image-proxy?url=${encodeURIComponent(url)}`;
+    return getApiUrl(`/api/image-proxy?url=${encodeURIComponent(url)}`);
   }
   return url;
 }

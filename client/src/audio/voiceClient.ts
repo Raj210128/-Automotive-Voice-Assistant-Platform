@@ -1,4 +1,5 @@
 import type { AgentStatus, ClientWsMessage, ServerWsMessage } from '@shared/schemas';
+import { getVoiceWsUrl } from '../config';
 
 function arrayBufferToBase64(buf: ArrayBuffer): string {
   const bytes = new Uint8Array(buf);
@@ -60,8 +61,7 @@ export class VoiceWsClient {
       return;
     }
 
-    const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-    const url = `${proto}//${window.location.host}/ws/voice`;
+    const url = getVoiceWsUrl();
     const ws = new WebSocket(url);
     this.ws = ws;
 

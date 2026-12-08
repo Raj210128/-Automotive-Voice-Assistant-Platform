@@ -72,9 +72,10 @@ A full-stack, streaming voice AI sales assistant for a UK online car retailer (i
   npm run test:edge
   ```
 
-## Deployment (Render / Railway)
+## Deployment (Render / Railway / Vercel Split)
 
 The server runs as a single Node.js service serving both the static Vite bundle and `/ws/voice` WebSocket upgrades, with built-in HTTP & per-session WebSocket rate limiting (`express-rate-limit` + token bucket).
 
-- **Render:** Use the included `render.yaml` Blueprint or deploy as a Node Web Service (`npm ci && npm run build` / `npm start`), setting `MISTRAL_API_KEY` in Render Environment Variables.
-- **Railway / Docker:** Use the included `Dockerfile`, expose port `3001`, and set `MISTRAL_API_KEY` in service variables.
+- **Render (Full Stack):** Use the included `render.yaml` Blueprint or deploy as a Node Web Service (`npm ci && npm run build` / `npm start`), setting `MISTRAL_API_KEY` in Render Environment Variables.
+- **Railway / Docker (Full Stack):** Use the included `Dockerfile`, expose port `3001`, and set `MISTRAL_API_KEY` in service variables.
+- **Vercel Frontend + Render/Railway Backend:** Vercel Serverless Functions do not host persistent WebSockets, so deploy the backend on Render/Railway and deploy the Vite UI to Vercel using `vercel.json` (`npm run build:client` -> `client/dist`), setting `VITE_API_URL=https://<your-backend-host>` on Vercel and `CORS_ORIGIN=https://<your-app>.vercel.app` on the backend.

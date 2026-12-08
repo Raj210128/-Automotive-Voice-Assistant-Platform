@@ -27,6 +27,7 @@ import type {
   VehicleFilters,
 } from '@shared/schemas';
 import { filterAndSortVehicles } from '@shared/filter';
+import { getApiUrl } from './config';
 import { VoiceWsClient } from './audio/voiceClient';
 import { VehicleCard } from './components/VehicleCard';
 import { VehicleDetailView } from './components/VehicleDetailView';
@@ -98,7 +99,7 @@ export function App() {
   const fetchInventory = useCallback(() => {
     setLoadingVehicles(true);
     setLoadError(null);
-    fetch('/api/vehicles')
+    fetch(getApiUrl('/api/vehicles'))
       .then((r) => {
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
         return r.json();
